@@ -232,6 +232,54 @@ step returns to the CPU for the StarCraft engine regardless, and skipping
 
 Expect 24-30 h. `--time` is 2 days against a 5-day partition limit.
 
+## IQL seed runs
+
+`slurm/iql_seeds.slurm` runs the same comparison with IQL: **5 seeds x 3 arms x
+2 scenarios = 30 runs.**
+
+```bash
+sbatch slurm/iql_seeds.slurm
+bash scripts/collect_iql_seeds.sh
+```
+
+### Why IQL as the second algorithm
+
+The task description asks for "a state-of-the-art reinforcement learning method"
+(singular) and names the comparison as coordinated shared-memory exploration
+"compared to **independent active learning**". IQL is literally that: no mixer,
+no centralised critic, so the shared memory is the only coordination present.
+That is a cleaner test of the thesis claim than a second CTDE method.
+
+It also reuses `q_learner`, the learner that works. MAPPO's `ppo_learner`
+failed three campaigns; see [EPyMARL issue #61](https://github.com/uoe-agents/epymarl/issues/61),
+open and unresolved since January 2024.
+
+**No mechanism code was needed.** IQL uses `epsilon_greedy` and
+`agent_output_type=q`, the same paths as QMIX. Verified locally on 2026-11-26
+across 6 runs of 1.5M steps: zero NaN, `q_taken_mean` bounded 0.77--1.62 with no
+drift, all six completed.
+
+### Comparators and configuration
+
+Published IQL figures, SMAC Table 2 (test win rate %):
+
+| Scenario | IQL | QMIX |
+|---|---|---|
+| `5m_vs_6m` | **49** | 70 |
+| `3s_vs_5z` | **45** | 87 |
+
+Check the baseline arms against 49 and 45 before reading the mechanism arms.
+
+`iql.yaml` is left at its defaults: `epsilon_anneal_time` 200000 (QMIX uses
+50000), `lr` 3e-4, `hidden_dim` 128, `mixer` None, `use_rnn` True. Each
+algorithm should use its own published configuration rather than being matched
+to the other -- but note IQL therefore explores via epsilon four times longer
+than QMIX, which matters when comparing how much the mechanism adds.
+
+Measured locally at 6 concurrent: ~91 steps/s, 1.476M steps in 4h30. At the
+cluster's 1.6 cores per run expect 10.05M near 37--45 h. `--time` is the full
+5-day partition limit, since all 30 runs share one job.
+
 ## Monitoring from outside the university network
 
 krull has a private university IP and cannot be reached from home, so logs

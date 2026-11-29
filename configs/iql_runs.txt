@@ -1,0 +1,68 @@
+# One line per run. Blank lines and # comments are ignored.
+# Columns:  ARM  MAP  OBS_SLICE  STEPS  SEED  TEST_INTERVAL
+#
+# IQL, five seeds on the two discriminating scenarios: 30 runs.
+#
+# WHY IQL
+#
+# The task description asks for "a state-of-the-art reinforcement learning
+# method" (singular) and names the comparison as coordinated shared-memory
+# exploration "compared to independent active learning". IQL *is* independent
+# active learning: no mixer, no centralised critic, so the shared memory is the
+# only coordination present. That makes it a cleaner test of the thesis claim
+# than a second CTDE method, and it reuses q_learner, the learner that works.
+#
+# PUBLISHED COMPARATORS (SMAC Table 2, Samvelyan et al. 2019, test win rate %)
+#
+#   5m_vs_6m   IQL 49   VDN 70   QMIX 70
+#   3s_vs_5z   IQL 45   VDN 91   QMIX 87
+#
+# The baseline arms should be checked against 49 and 45. EPyMARL's benchmark
+# paper also reports IQL on 3s_vs_5z but as episodic return (21.15 +/- 0.41),
+# which is not comparable to a win rate.
+#
+# CONFIG
+#
+# iql.yaml is left at its defaults: epsilon_anneal_time 200000 (QMIX uses
+# 50000), lr 3e-4, hidden_dim 128, mixer None, use_rnn True. Each algorithm
+# should use its own published configuration rather than being matched to the
+# other, but note IQL therefore explores via epsilon four times longer than
+# QMIX, which matters when comparing how much the mechanism adds.
+#
+# No mechanism code was needed: IQL uses epsilon_greedy and agent_output_type=q,
+# the same paths as QMIX. Verified locally on 2026-11-26: 6 runs x 1.5M steps,
+# zero NaN, q_taken_mean bounded 0.77-1.62 with no drift, all completed.
+#
+# Budget 10.05M matches the QMIX seed campaign so the two are comparable.
+
+baseline    5m_vs_6m  -     10050000  1  50000
+allfeat     5m_vs_6m  all   10050000  1  50000
+chosenfeat  5m_vs_6m  4:34  10050000  1  50000
+baseline    5m_vs_6m  -     10050000  2  50000
+allfeat     5m_vs_6m  all   10050000  2  50000
+chosenfeat  5m_vs_6m  4:34  10050000  2  50000
+baseline    5m_vs_6m  -     10050000  3  50000
+allfeat     5m_vs_6m  all   10050000  3  50000
+chosenfeat  5m_vs_6m  4:34  10050000  3  50000
+baseline    5m_vs_6m  -     10050000  4  50000
+allfeat     5m_vs_6m  all   10050000  4  50000
+chosenfeat  5m_vs_6m  4:34  10050000  4  50000
+baseline    5m_vs_6m  -     10050000  5  50000
+allfeat     5m_vs_6m  all   10050000  5  50000
+chosenfeat  5m_vs_6m  4:34  10050000  5  50000
+
+baseline    3s_vs_5z  -     10050000  1  50000
+allfeat     3s_vs_5z  all   10050000  1  50000
+chosenfeat  3s_vs_5z  4:34  10050000  1  50000
+baseline    3s_vs_5z  -     10050000  2  50000
+allfeat     3s_vs_5z  all   10050000  2  50000
+chosenfeat  3s_vs_5z  4:34  10050000  2  50000
+baseline    3s_vs_5z  -     10050000  3  50000
+allfeat     3s_vs_5z  all   10050000  3  50000
+chosenfeat  3s_vs_5z  4:34  10050000  3  50000
+baseline    3s_vs_5z  -     10050000  4  50000
+allfeat     3s_vs_5z  all   10050000  4  50000
+chosenfeat  3s_vs_5z  4:34  10050000  4  50000
+baseline    3s_vs_5z  -     10050000  5  50000
+allfeat     3s_vs_5z  all   10050000  5  50000
+chosenfeat  3s_vs_5z  4:34  10050000  5  50000
