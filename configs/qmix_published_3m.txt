@@ -1,0 +1,56 @@
+# One line per run. Blank lines and # comments are ignored.
+# Columns:  ARM  MAP  OBS_SLICE  STEPS  SEED  TEST_INTERVAL
+#
+# QMIX against the PUBLISHED PyMARL configuration. Five seeds, 3m only.
+#
+# WHY THIS SUPERSEDES configs/qmix_seeds.txt (job 376)
+#
+# Job 376 ran with standardise_rewards=True and all 15 3s_vs_5z runs scored
+# 0.0000 across 200 evaluation points -- zero wins, zero enemies killed, all
+# allies dead within 33 steps. Original PyMARL, the implementation behind the
+# SMAC paper's QMIX figures, applies NO reward standardisation: rewards enter
+# the Q-target unmodified and the episode mask excludes padding from the loss
+# only. EPyMARL added the option and enables it by default.
+#
+# SMAC rewards are strictly non-negative, so subtracting a running mean turns
+# ordinary timesteps into artificial penalties and the agent learns to die
+# quickly. Verified in job 377 on 3s_vs_5z at 600k steps:
+#
+#                       standardise_rewards=True   =False
+#   dead_enemies_mean            0.0000            0.4437
+#   ep_length_mean                 35.0              64.5
+#
+# The =False arm matches the trajectory of the 2026-11-24 run that reached
+# 0.9450 on this map (0.42 enemies / 56.7 steps at 450k).
+#
+# CONFIG: use_rnn=True and standardise_rewards=False, both validated. Every
+# other hyperparameter already matches PyMARL: lr 5e-4, batch 32, buffer 5000,
+# target update 200, epsilon anneal 50k, hidden 64, mixing embed 32, RMSProp
+# 0.99/1e-5, grad clip 10, gamma 0.99, double_q, obs_agent_id.
+#
+# KNOWN RETAINED DEVIATION: obs_last_action is left at EPyMARL's default False;
+# PyMARL uses True. Not corrected because it is unvalidated and the current
+# configuration is demonstrated to work.
+#
+# PUBLISHED COMPARATORS (test win rate %)
+#   3m         97.9 +/- 3.6  (CMAE, dense)
+#   5m_vs_6m   70            (SMAC Table 2)   75.8 +/- 3.7 (MAPPO paper's QMIX)
+#   3s_vs_5z   87            (SMAC Table 2)   98.4 +/- 2.4 (MAPPO paper's QMIX)
+#
+# Check the baseline arms against these before reading the mechanism arms.
+
+baseline    3m        -      4050000  1  20000
+allfeat     3m        all    4050000  1  20000
+chosenfeat  3m        4:19   4050000  1  20000
+baseline    3m        -      4050000  2  20000
+allfeat     3m        all    4050000  2  20000
+chosenfeat  3m        4:19   4050000  2  20000
+baseline    3m        -      4050000  3  20000
+allfeat     3m        all    4050000  3  20000
+chosenfeat  3m        4:19   4050000  3  20000
+baseline    3m        -      4050000  4  20000
+allfeat     3m        all    4050000  4  20000
+chosenfeat  3m        4:19   4050000  4  20000
+baseline    3m        -      4050000  5  20000
+allfeat     3m        all    4050000  5  20000
+chosenfeat  3m        4:19   4050000  5  20000

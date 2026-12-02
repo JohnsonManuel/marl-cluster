@@ -200,7 +200,65 @@ the spread of whatever the action selector adds it to and rescales novelty
 across the available actions. Measured after the change: the bonus is about 5%
 of the value spread and grows with it, rather than vanishing.
 
-## QMIX seed runs
+## QMIX against the published PyMARL configuration (current)
+
+Two jobs, 45 runs, five seeds, three maps. **This supersedes the earlier
+`qmix_seeds` campaign (job 376).**
+
+```bash
+sbatch slurm/qmix_published_hard.slurm   # 30 runs, 5m_vs_6m + 3s_vs_5z, ~20 h
+# wait for it (QOS allows one job per user), then
+sbatch slurm/qmix_published_3m.slurm     # 15 runs, 3m, ~8 h
+
+bash scripts/collect_qmix_published_hard.sh
+bash scripts/collect_qmix_published_3m.sh
+```
+
+### Why
+
+Job 376 ran with `standardise_rewards=True` and all 15 `3s_vs_5z` runs scored
+**0.0000** across 200 evaluation points: zero wins, zero enemies killed, all
+allies dead within 33 steps.
+
+Original PyMARL -- the implementation behind the SMAC paper's QMIX figures --
+applies **no reward standardisation**. Rewards enter the Q-learning target
+unmodified and the episode mask is used only to exclude padded transitions from
+the loss. EPyMARL added the option and enables it by default. Since SMAC rewards
+are strictly non-negative, subtracting a running mean turns ordinary timesteps
+into artificial penalties and the agent learns to die quickly.
+
+Validated in job 377 on `3s_vs_5z` at 600k steps:
+
+| | `dead_enemies_mean` | `ep_length_mean` |
+|---|---|---|
+| `standardise_rewards=True` | 0.0000 | 35.0 |
+| `standardise_rewards=False` | **0.4437** | **64.5** |
+
+The `False` arm matches the trajectory of the 2026-11-24 run that reached 0.9450
+on this map (0.42 enemies, 56.7 steps at 450k).
+
+### Configuration
+
+`use_rnn=True` and `standardise_rewards=False` on **every** arm, both validated.
+All other hyperparameters already match PyMARL: lr 5e-4, batch 32, buffer 5000,
+target update 200, epsilon anneal 50k, hidden 64, mixing embed 32, RMSProp
+0.99/1e-5, grad clip 10, gamma 0.99, `double_q`, `obs_agent_id`.
+
+**Retained deviation:** `obs_last_action` stays at EPyMARL's default `False`
+against PyMARL's `True`. Unvalidated, and the present configuration is
+demonstrated to work, so it is documented rather than changed.
+
+### Comparators
+
+| Map | Published QMIX |
+|---|---|
+| `3m` | 97.9 +/- 3.6 (CMAE, dense) |
+| `5m_vs_6m` | 70 (SMAC Table 2), 75.8 +/- 3.7 (MAPPO paper) |
+| `3s_vs_5z` | 87 (SMAC Table 2), 98.4 +/- 2.4 (MAPPO paper) |
+
+Read the baseline arms against these before the mechanism arms.
+
+## QMIX seed runs (superseded, job 376)
 
 `slurm/qmix_seeds.slurm` runs the comparison that turns the single-seed result of
 2026-11-24 into a defensible one: **5 seeds x 3 arms x 2 scenarios = 30 runs.**
