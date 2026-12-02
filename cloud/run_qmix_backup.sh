@@ -2,6 +2,8 @@
 # ==============================================================================
 # Backup QMIX campaign on a bare cloud VM. Mirrors cluster jobs 378 and 379.
 #
+#   bash cloud/run_qmix_backup.sh single  9 runs: all three maps, 3 arms, ONE
+#                                         seed. Sized for a 16-vCPU CCX43. ~20 h
 #   bash cloud/run_qmix_backup.sh hard    30 runs: 5m_vs_6m + 3s_vs_5z, 3 arms,
 #                                         5 seeds, 10.05M steps.   ~20 h
 #   bash cloud/run_qmix_backup.sh 3m      15 runs: 3m, 3 arms, 5 seeds,
@@ -37,16 +39,17 @@ set -uo pipefail
 
 PHASE="${1:-}"
 case "${PHASE}" in
-  hard) CONFIG="configs/qmix_published_hard.txt" ;;
-  3m)   CONFIG="configs/qmix_published_3m.txt" ;;
-  *)    echo "usage: $0 {hard|3m}" >&2; exit 2 ;;
+  single) CONFIG="configs/qmix_single_seed.txt";   DEFPAR=9  ;;
+  hard)   CONFIG="configs/qmix_published_hard.txt"; DEFPAR=30 ;;
+  3m)     CONFIG="configs/qmix_published_3m.txt";   DEFPAR=15 ;;
+  *)      echo "usage: $0 {single|hard|3m}" >&2; exit 2 ;;
 esac
 
 PROJECT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 EPYMARL="${PROJECT}/epymarl"
 PY="${PROJECT}/.venv/bin/python"
 LOGS="${PROJECT}/logs/qmix_backup_${PHASE}"
-MAXPAR="${MAXPAR:-30}"
+MAXPAR="${MAXPAR:-${DEFPAR}}"
 
 export SC2PATH="${PROJECT}/StarCraftII"
 export OMP_NUM_THREADS=1

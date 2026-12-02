@@ -7,7 +7,7 @@ PHASE="${1:-hard}"
 PROJECT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 dir="${PROJECT}/logs/qmix_backup_${PHASE}"
 [ -d "$dir" ] || { echo "no logs at $dir"; exit 1; }
-case "$PHASE" in hard) MAPS="5m_vs_6m 3s_vs_5z";; 3m) MAPS="3m";; esac
+case "$PHASE" in single) MAPS="3m 5m_vs_6m 3s_vs_5z";; hard) MAPS="5m_vs_6m 3s_vs_5z";; 3m) MAPS="3m";; esac
 echo "log dir: $dir"; echo
 printf "%-11s %-11s %-6s %-9s %-9s %s\n" MAP ARM SEEDS MEAN STD per-seed
 for map in $MAPS; do for arm in baseline allfeat chosenfeat; do

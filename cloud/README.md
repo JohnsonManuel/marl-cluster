@@ -18,6 +18,7 @@ times more and runs slower.
 
 | Phase | Runs | Cores wanted | RAM | Time |
 |---|---|---|---|---|
+| `single` | 9 | **~16 (CCX43)** | ~36 GB | ~20 h |
 | `hard` | 30 | ~48 | ~80 GB | ~20 h |
 | `3m` | 15 | ~32 | ~40 GB | ~6 h |
 
@@ -65,12 +66,21 @@ Wants the `ENABLED` line with **15** features `[4:19]`, a **non-zero**
 inert and the campaign would be worthless -- stop and investigate.
 
 ```bash
-# 3. the campaign, detached
-nohup bash cloud/run_qmix_backup.sh hard > logs/backup_hard_driver.log 2>&1 &
+# 3. the campaign, detached. Pick ONE of these.
 
-# 4. when that finishes
-nohup bash cloud/run_qmix_backup.sh 3m   > logs/backup_3m_driver.log 2>&1 &
+# single seed, all three maps, 9 runs -- fits a 16-vCPU CCX43, ~20 h, ~EUR 9
+nohup bash cloud/run_qmix_backup.sh single > logs/backup_single_driver.log 2>&1 &
+
+# or the full five-seed campaign -- needs ~48 vCPU
+nohup bash cloud/run_qmix_backup.sh hard   > logs/backup_hard_driver.log 2>&1 &
+nohup bash cloud/run_qmix_backup.sh 3m     > logs/backup_3m_driver.log 2>&1 &
 ```
+
+`single` is the backup sized for one CCX43: three maps, three arms, one seed. It
+exists so a cluster failure does not leave the thesis with no QMIX results at
+all. It is **not** a substitute for the five-seed campaign, which is what the
+results chapter should report -- one seed carries no error bars, and SMAC seed
+spread on these maps is wide enough that a single draw can reverse an ordering.
 
 Override concurrency for a smaller box:
 
@@ -81,12 +91,12 @@ MAXPAR=16 nohup bash cloud/run_qmix_backup.sh hard > logs/backup_hard_driver.log
 ## Monitoring
 
 ```bash
-bash cloud/collect_backup.sh hard
+bash cloud/collect_backup.sh single
 ```
 
 ```bash
 # progress and health
-cd logs/qmix_backup_hard && for f in *.log; do printf "%-28s %-22s nan=%-3s\n" \
+cd logs/qmix_backup_single && for f in *.log; do printf "%-28s %-22s nan=%-3s\n" \
   "${f%.log}" "$(grep -a -oE 't_env: *[0-9]+ / [0-9]+' $f | tail -1 | tr -d ' ')" \
   "$(grep -ac nan $f)"; done
 ```
@@ -102,7 +112,7 @@ phase.
 
 ```bash
 # from your laptop
-scp -r root@<vm-ip>:~/marl-cluster/logs/qmix_backup_hard ~/Master_Thesis_John/experiments/
+scp -r root@<vm-ip>:~/marl-cluster/logs/qmix_backup_single ~/Master_Thesis_John/experiments/
 ```
 
 ## Configuration, and why

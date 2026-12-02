@@ -1,0 +1,63 @@
+# One line per run. Blank lines and # comments are ignored.
+# Columns:  ARM  MAP  OBS_SLICE  STEPS  SEED  TEST_INTERVAL
+#
+# QMIX single seed across all three scenarios: 9 runs.
+#
+# PURPOSE
+#
+# A backup of the cluster campaign (jobs 378 and 379), sized for one Hetzner
+# CCX43 (16 dedicated vCPU, 64 GB). It exists so that a cluster failure does not
+# leave the thesis with no QMIX results at all. It is NOT a substitute for the
+# five-seed campaign: a single seed carries no error bars, and SMAC seed spread
+# on these maps is wide enough that one draw can reverse an ordering. Report
+# five-seed numbers if the cluster delivers them, and fall back to this only if
+# it does not.
+#
+# SIZING on a CCX43
+#   9 runs x ~1.78 cores each  = 16 vCPU      (the cluster ran 1.6 cores/run)
+#   9 runs x ~4 GB each        = ~36 GB of 61 GB
+#   wall time ~20 h, set by the two 10.05M hard-map runs; 3m finishes near 8 h
+#   cost ~20 h x EUR 0.4423 = ~EUR 8.85 + VAT
+#
+# CONFIGURATION, validated before this campaign
+#   standardise_rewards=False   PyMARL, behind the published QMIX figures, has
+#                               no such option. SMAC rewards are strictly
+#                               non-negative, so subtracting a running mean turns
+#                               ordinary timesteps into artificial penalties and
+#                               the agent learns to die quickly. Measured on
+#                               3s_vs_5z at 600k steps: ON gives 0.0000 enemies
+#                               killed and 35-step episodes, OFF gives 0.4437
+#                               and 64.5.
+#   use_rnn=True                EPyMARL's qmix.yaml ships False; PyMARL is always
+#                               recurrent and SMAC is a Dec-POMDP.
+#   use_cuda=False              213 steps/s on CPU against 161 on GPU.
+#
+# RETAINED DEVIATION: obs_last_action stays at EPyMARL's default False against
+# PyMARL's True. Identified by diffing the configs but unvalidated, so documented
+# rather than changed.
+#
+# PUBLISHED COMPARATORS (test win rate %)
+#   3m         97.9 +/- 3.6  (CMAE, dense)
+#   5m_vs_6m   70            (SMAC Table 2)   75.8 +/- 3.7 (MAPPO paper's QMIX)
+#   3s_vs_5z   87            (SMAC Table 2)   98.4 +/- 2.4 (MAPPO paper's QMIX)
+#
+# Read the baseline arms against these before reading the mechanism arms. If the
+# 3s_vs_5z baseline sits at zero, the configuration is wrong and the mechanism
+# numbers mean nothing.
+#
+# OBS_SLICE: "-" baseline (mechanism off); "all" hashes the whole observation;
+# otherwise the verified enemy block. 5m_vs_6m and 3s_vs_5z share 4:34 for
+# different reasons: six enemies x five features against five enemies x six,
+# because Protoss units carry a shield value in addition to health.
+
+baseline    3m        -      4050000  1  20000
+allfeat     3m        all    4050000  1  20000
+chosenfeat  3m        4:19   4050000  1  20000
+
+baseline    5m_vs_6m  -     10050000  1  50000
+allfeat     5m_vs_6m  all   10050000  1  50000
+chosenfeat  5m_vs_6m  4:34  10050000  1  50000
+
+baseline    3s_vs_5z  -     10050000  1  50000
+allfeat     3s_vs_5z  all   10050000  1  50000
+chosenfeat  3s_vs_5z  4:34  10050000  1  50000
